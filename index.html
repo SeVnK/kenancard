@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>LinguaCards — карточки для запоминания слов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        body {
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Inter', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #f6f9fc 0%, #eef2f5 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            color: #1a2c3e;
+        }
+
+        /* контейнер */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* шапка */
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #2b5f8a, #1e3b4f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header p {
+            color: #4a627a;
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* главная сетка */
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        /* левая панель (добавление) */
+        .add-panel {
+            flex: 1.2;
+            min-width: 260px;
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.6);
+            height: fit-content;
+        }
+
+        .add-panel h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            border-left: 5px solid #2b5f8a;
+            padding-left: 1rem;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.4rem;
+            color: #1e3b4f;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border-radius: 1.5rem;
+            border: 1px solid #cbdde9;
+            background: white;
+            font-size: 1rem;
+            outline: none;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #2b5f8a;
+            box-shadow: 0 0 0 3px rgba(43,95,138,0.2);
+        }
+
+        button {
+            background: #2b5f8a;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.8rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            background: #1e4a6e;
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            background: #5c6f87;
+        }
+
+        .btn-secondary:hover {
+            background: #3e4f66;
+        }
+
+        .reset-btn {
+            background: #c44536;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .stats {
+            margin-top: 1.5rem;
+            background: #e9edf2;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stats p {
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        /* правая часть: карточки */
+        .cards-area {
+            flex: 2.5;
+            min-width: 320px;
+        }
+
+
+.progress-badge {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1rem;
+            background: white;
+            padding: 0.8rem 1.2rem;
+            border-radius: 3rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .counter {
+            font-weight: 700;
+            background: #2b5f8a20;
+            padding: 0.3rem 0.9rem;
+            border-radius: 2rem;
+        }
+
+        .card-wrapper {
+            perspective: 1200px;
+            margin-bottom: 2rem;
+        }
+
+        .flashcard {
+            background: white;
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 40px -12px rgba(0,0,0,0.25);
+            cursor: pointer;
+            min-height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: 0.25s;
+            border: 1px solid rgba(255,255,255,0.5);
+            backdrop-filter: blur(2px);
+        }
+
+        .card-inner {
+            padding: 2.5rem;
+            width: 100%;
+        }
+
+        .word-front {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #0f2c3b;
+            letter-spacing: -0.3px;
+            word-break: break-word;
+        }
+
+        .word-back {
+            font-size: 2rem;
+            font-weight: 500;
+            color: #2b5f8a;
+            word-break: break-word;
+            border-top: 2px dashed #cbdde9;
+            margin-top: 1rem;
+            padding-top: 1rem;
+        }
+
+        .hint {
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: #7d8e9f;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1.2rem;
+            justify-content: center;
+            margin-top: 1.2rem;
+        }
+
+        .know-btn {
+            background: #2c7840;
+        }
+
+        .know-btn:hover {
+            background: #1e5a31;
+        }
+
+        .dontknow-btn {
+            background: #b65c3a;
+        }
+
+        .dontknow-btn:hover {
+            background: #964b2e;
+        }
+
+        .empty-message {
+            background: #ffffffcc;
+            border-radius: 2rem;
+            padding: 3rem;
+            text-align: center;
+            font-size: 1.2rem;
+            color: #3b5e7a;
+        }
+
+        /* примеры готовых слов */
+        .examples {
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            text-align: center;
+            background: #eef3fa;
+            border-radius: 1.2rem;
+            padding: 0.6rem;
+        }
+
+        .examples span {
+            display: inline-block;
+            background: white;
+            margin: 0.2rem;
+            padding: 0.2rem 0.7rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            opacity: 0.6;
+            font-size: 0.8rem;
+        }
+
+        max-width: 750px {
+            body { padding: 1rem; }
+            .word-front { font-size: 2rem; }
+            .word-back { font-size: 1.5rem; }
+            .flashcard { min-height: 260px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>📇 LinguaCards</h1>
+        <p>Кликай по карточке — увидишь перевод. «Знаю» → слово уходит, «Не знаю» → повторяй.</p>
+    </div>
+
+    <div class="dashboard">
+        <!-- Панель добавления слов -->
+        <div class="add-panel">
+            <h3>➕ Новая карточка</h3>
+            <div class="input-group">
+                <label>🔤 Слово / фраза (оригинал)</label>
+                <input type="text" id="wordInput" placeholder="например: Hello">
+            </div>
+            <div class="input-group">
+                <label>🌍 Перевод</label>
+                <input
+
+
+type="text" id="translationInput" placeholder="например: Привет">
+            </div>
+            <button id="addCardBtn">📥 Добавить карточку</button>
+            
+            <div class="examples">
+                📋 Быстрые примеры:
+                <span data-word="Apple" data-trans="Яблоко">🍎 Apple</span>
+                <span data-word="Run" data-trans="Бежать">🏃 Run</span>
+                <span data-word="Beautiful" data-trans="Красивый">✨ Beautiful</span>
+                <span data-word="Car" data-trans="Машина">🚗 Car</span>
+                <span data-word="Book" data-trans="Книга">📖 Book</span>
+            </div>
+            
+            <button id="resetAllBtn" class="reset-btn">🗑️ Сбросить все слова</button>
+            <div class="stats" id="statsPanel">
+                <p>📊 Осталось карточек: <span id="remainingCount">0</span></p>
+                <p>🎯 Всего изучено: <span id="learnedCount">0</span></p>
+            </div>
+        </div>
+
+        <!-- Область карточек -->
+        <div class="cards-area">
+            <div class="progress-badge">
+                <span>🎴 Текущая карточка</span>
+                <span class="counter" id="deckCounter">0 / 0</span>
+            </div>
+            <div id="cardContainer">
+                <!-- динамическая карточка -->
+                <div class="empty-message">
+                    ✨ Нет активных карточек.
+
+                    Добавьте слова сверху или используйте примеры.
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        💡 Совет: честно нажимайте «Не знаю» — так слова запоминаются лучше. Карточки возвращаются в конец очереди.
+    </footer>
+</div>
+
+<script>
+    // ---------- Хранилище ----------
+    // Каждый объект: { id, word, translation }
+    let activeCards = [];   // очередь карточек для повторения
+    let learnedCount = 0;   // сколько слов уже выучено (удалено навсегда)
+    
+    // ID для новых слов
+    let nextId = 1;
+    
+    // Текущий индекс карточки (0 = первая в очереди)
+    let currentIndex = 0;
+    
+    // Флаг показа перевода (на карточке)
+    let showTranslation = false;
+    
+    // DOM элементы
+    const cardContainer = document.getElementById('cardContainer');
+    const remainingSpan = document.getElementById('remainingCount');
+    const learnedSpan = document.getElementById('learnedCount');
+    const deckCounterSpan = document.getElementById('deckCounter');
+    const addBtn = document.getElementById('addCardBtn');
+    const wordInput = document.getElementById('wordInput');
+    const translationInput = document.getElementById('translationInput');
+    const resetAllBtn = document.getElementById('resetAllBtn');
+    
+    // Сохранение в localStorage (чтобы слова не терялись после перезагрузки)
+    function saveData() {
+        const dataToStore = {
+            activeCards: activeCards,
+            learnedCount: learnedCount,
+            nextId: nextId
+        };
+        localStorage.setItem('linguaCardsData', JSON.stringify(dataToStore));
+    }
+    
+    // Загрузка из localStorage
+    function loadData() {
+        const saved = localStorage.getItem('linguaCardsData');
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                activeCards = data.activeCards || [];
+                learnedCount = data.learnedCount || 0;
+                nextId = data.nextId || 1;
+            } catch(e) { console.warn(e); }
+        }
+        // Если нет сохранённых данных — добавим демо-слова (для первого запуска)
+        if (activeCards.length === 0 && learnedCount === 0) {
+            addDemoWords();
+        }
+        updateStatsUI();
+    }
+    
+    function addDemoWords() {
+        const demo = [
+            { word: "Hello", translation: "Привет" },
+            { word: "Goodbye", translation: "До свидания" },
+            { word: "Cat", translation: "Кошка" },
+            { word: "Dog", translation: "Собака" },
+            { word: "Sun", translation: "Солнце" },
+            { word:
+
+
+"Moon", translation: "Луна" }
+        ];
+        demo.forEach(pair => {
+            addCardToMemory(pair.word, pair.translation, false);
+        });
+        saveData();
+    }
+    
+    // чистое добавление в память без обновления UI (для массового)
+    function addCardToMemory(word, translation, doSave = true) {
+        if (!word.trim() || !translation.trim()) return false;
+        const newCard = {
+            id: nextId++,
+            word: word.trim(),
+            translation: translation.trim()
+        };
+        activeCards.push(newCard);
+        if (doSave) saveData();
+        return true;
+    }
+    
+    // публичное добавление через интерфейс
+    function addCardFromUI() {
+        const wordVal = wordInput.value.trim();
+        const transVal = translationInput.value.trim();
+        if (!wordVal || !transVal) {
+            alert("Пожалуйста, заполните и слово, и перевод!");
+            return;
+        }
+        addCardToMemory(wordVal, transVal, true);
+        wordInput.value = '';
+        translationInput.value = '';
+        // если до этого карточек не было — обновляем отображение, сбросив индекс
+        if (activeCards.length === 1 && currentIndex === 0 && document.querySelector('.empty-message')) {
+            currentIndex = 0;
+            showTranslation = false;
+        } else {
+            // если уже есть карточки, просто рендерим заново, но сохраняем ту же позицию (если не вышли за пределы)
+            if (currentIndex >= activeCards.length && activeCards.length > 0) currentIndex = activeCards.length - 1;
+        }
+        updateStatsUI();
+        renderCurrentCard();
+        saveData();
+    }
+    
+    // Удалить текущую карточку навсегда (знаю)
+    function markAsKnown() {
+        if (activeCards.length === 0) return;
+        // удаляем карточку по текущему индексу
+        const removed = activeCards.splice(currentIndex, 1);
+        learnedCount += 1;
+        // Корректируем индекс: если удалили последний элемент, сдвигаем индекс влево
+        if (currentIndex >= activeCards.length && activeCards.length > 0) {
+            currentIndex = activeCards.length - 1;
+        } else if (activeCards.length === 0) {
+            currentIndex = 0;
+        }
+        // если currentIndex отрицательный после удаления (не бывает, но на всякий случай)
+        if (currentIndex < 0) currentIndex = 0;
+        showTranslation = false;
+        updateStatsUI();
+        renderCurrentCard();
+        saveData();
+    }
+    
+    // Не знаю: отправляем карточку в конец очереди
+    function markAsUnknown() {
+        if (activeCards.length === 0) return;
+        // берем текущую карточку
+        const currentCard = activeCards[currentIndex];
+        // удаляем её с текущей позиции
+        activeCards.splice(currentIndex, 1);
+        // добавляем в конец
+        activeCards.push(currentCard);
+        // новый индекс: остаёмся на том же месте (так как массив сдвинулся, и на этом месте теперь следующий элемент)
+        // но если удалили последний и вставили в конец, а длина не изменилась, то currentIndex не меняем.
+        // Но если currentIndex был равен новой длине после splice? Нет, активная длина не изменилась.
+        // однако если мы были на последнем элементе (index = length-1 до удаления), то после splice мы удалили последний,
+        // и вставили его же в конец, т.е. массив остался той же длины, и на старом индексе теперь новый элемент (раньше был следующий, но следующего нет).
+        // В любом случае после перемещения в конец, текущая позиция смотрит на следующий. Логично оставить index таким же.
+        // Гарантируем, что не вылетим за границы:
+        if (activeCards.length > 0 && currentIndex >= activeCards.length) {
+            currentIndex = activeCards.length - 1;
+        }
+        if (currentIndex < 0) currentIndex = 0;
+        showTranslation = false;
+        updateStatsUI();
+        renderCurrentCard();
+        saveData();
+    }
+    
+    // Переключение показа перевода (клик по карточке)
+    function toggleTranslation()
+
+
+{
+        if (activeCards.length === 0) return;
+        showTranslation = !showTranslation;
+        renderCurrentCard();
+    }
+    
+    // Обновление статистики + счётчика
+    function updateStatsUI() {
+        remainingSpan.innerText = activeCards.length;
+        learnedSpan.innerText = learnedCount;
+        const totalActive = activeCards.length;
+        const currentPos = (totalActive === 0) ? 0 : currentIndex + 1;
+        deckCounterSpan.innerText = `${totalActive === 0 ? 0 : currentPos} / ${totalActive}`;
+    }
+    
+    // Рендер текущей карточки
+    function renderCurrentCard() {
+        if (!cardContainer) return;
+        if (activeCards.length === 0) {
+            cardContainer.innerHTML = `
+                <div class="empty-message">
+                    🎉 Поздравляем! Вы выучили все слова из колоды.
+
+                    Добавьте новые слова или нажмите на примеры, чтобы продолжить.
+                </div>
+            `;
+            updateStatsUI();
+            return;
+        }
+        
+        // защита индекса
+        if (currentIndex >= activeCards.length) currentIndex = activeCards.length - 1;
+        if (currentIndex < 0) currentIndex = 0;
+        
+        const card = activeCards[currentIndex];
+        if (!card) return;
+        
+        const frontDisplay = showTranslation ? card.translation : card.word;
+        const additionalClass = showTranslation ? "word-back" : "word-front";
+        // Показываем hint
+        const hintText = showTranslation ? "🔁 Кликни, чтобы увидеть слово" : "👆 Кликни по карточке → перевод";
+        
+        const html = `
+            <div class="card-wrapper">
+                <div class="flashcard" id="flashcardClick">
+                    <div class="card-inner">
+                        <div class="${additionalClass}">
+                            ${escapeHtml(frontDisplay)}
+                        </div>
+                        ${!showTranslation ? '<div class="hint">💡 ' + hintText + '</div>' : '<div class="hint">📖 ' + hintText + '</div>'}
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="know-btn" id="knowBtn">✅ Знаю (удалить)</button>
+                    <button class="dontknow-btn" id="dontknowBtn">🔄 Не знаю (в конец)</button>
+                </div>
+            </div>
+        `;
+        
+        cardContainer.innerHTML = html;
+        
+        // Навешиваем события
+        const flashDiv = document.getElementById('flashcardClick');
+        if (flashDiv) flashDiv.addEventListener('click', toggleTranslation);
+        
+        const knowBtn = document.getElementById('knowBtn');
+        const dontKnowBtn = document.getElementById('dontknowBtn');
+        if (knowBtn) knowBtn.addEventListener('click', () => markAsKnown());
+        if (dontKnowBtn) dontKnowBtn.addEventListener('click', () => markAsUnknown());
+    }
+    
+    // простая защита от XSS
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+    
+    // полный сброс данных
+    function resetAllData() {
+        if (confirm('⚠️ Удалить ВСЕ слова и сбросить прогресс? Демо-слова не восстановятся автоматически.')) {
+            activeCards = [];
+            learnedCount = 0;
+            nextId = 1;
+            showTranslation = false;
+            currentIndex = 0;
+            saveData();
+            updateStatsUI();
+            renderCurrentCard();
+            // Добавим немного демо-слов, чтобы не было пусто (опционально, но для удобства)
+            addDemoWords();
+            renderCurrentCard();
+            updateStatsUI();
+        }
+    }
+    
+    // Добавление примеров кликом по тегам
+    function setupExampleSpans() {
+        const spans =
+
+
+document.querySelectorAll('.examples span');
+        spans.forEach(span => {
+            span.addEventListener('click', (e) => {
+                const word = span.getAttribute('data-word');
+                const trans = span.getAttribute('data-trans');
+                if (word && trans) {
+                    addCardToMemory(word, trans, true);
+                    if (activeCards.length === 1 && currentIndex === 0 && document.querySelector('.empty-message')) {
+                        // если была пустота
+                        currentIndex = 0;
+                        showTranslation = false;
+                    }
+                    updateStatsUI();
+                    renderCurrentCard();
+                    saveData();
+                }
+            });
+        });
+    }
+    
+    // Инициализация
+    function init() {
+        loadData();          // загружает данные (и демо если нужно)
+        updateStatsUI();
+        renderCurrentCard();
+        addBtn.addEventListener('click', addCardFromUI);
+        resetAllBtn.addEventListener('click', resetAllData);
+        setupExampleSpans();
+        
+        // на случай если после загрузки нет карточек, но демо должны были создаться
+        if(activeCards.length === 0) {
+            addDemoWords();
+            renderCurrentCard();
+            updateStatsUI();
+        }
+    }
+    
+    init();
+</script>
+</body>
+</html>
